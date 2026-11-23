@@ -45,6 +45,11 @@
   /* Single source of truth for case card width.
      Used by both .case-cards (grid) and .case-cards--scroll (flex). */
   --case-card-width: calc((100% - 16px) / 2);
+
+  /* Floating prototype phones with no dark well or hairline.
+     In: copy → media. Out: media → next section. */
+  --case-prototype-in: 80px;
+  --case-prototype-out: 160px;
 }
 
 *,
@@ -672,6 +677,14 @@ body.preload .direction-points .direction-point {
 .case-block + .case-content,
 .case-cards + .case-content {
   margin-top: 40px;
+}
+
+.case-content + .case-block:has(.case-image--clear) {
+  margin-top: var(--case-prototype-in);
+}
+
+.case-section:has(.case-image--clear) + .case-section {
+  margin-top: var(--case-prototype-out);
 }
 
 .case-content + .compare-columns {
@@ -1331,18 +1344,20 @@ body.preload .direction-points .direction-point {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: 36px;
   padding: 0;
   aspect-ratio: auto;
   background-color: transparent;
 }
 
-.early-exploration img {
-  flex: 0 1 auto;
-  width: auto;
-  max-width: 240px;
+.early-exploration video {
+  display: block;
+  width: 280px;
+  max-width: 100%;
   height: auto;
-  border-radius: 20px;
+  background: transparent;
+  border-radius: 37px;
+  object-fit: contain;
+  object-view-box: inset(6.1% 38.2% 7.5% 38.1%);
 }
 
 @media (max-width: 700px) {
@@ -1358,16 +1373,11 @@ body.preload .direction-points .direction-point {
   }
 
   .early-exploration {
-    flex-direction: column;
-    align-items: center;
-    gap: 32px;
     padding: 0;
   }
 
-  .early-exploration img {
-    flex: none;
-    width: 100%;
-    max-width: 240px;
+  .early-exploration video {
+    width: min(280px, 100%);
   }
 }
 
@@ -1782,6 +1792,14 @@ a.case-card:hover .case-hover-btn {
     margin-top: 32px;
   }
 
+  .case-content + .case-block:has(.case-image--clear) {
+    margin-top: 64px;
+  }
+
+  .case-section:has(.case-image--clear) + .case-section {
+    margin-top: 96px;
+  }
+
   .case-content + .compare-columns,
   .compare-columns + .case-content {
     margin-top: 32px;
@@ -1872,6 +1890,14 @@ a.case-card:hover .case-hover-btn {
 
   .case-section {
     margin-top: 48px;
+  }
+
+  .case-content + .case-block:has(.case-image--clear) {
+    margin-top: 48px;
+  }
+
+  .case-section:has(.case-image--clear) + .case-section {
+    margin-top: 80px;
   }
 
   .case-content .text-body + .text-title {
