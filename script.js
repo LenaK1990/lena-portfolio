@@ -484,7 +484,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (navLogo) {
     let lastY = window.scrollY;
     let ticking = false;
-    let idleTimer = 0;
 
     const showNavLogo = () => navLogo.classList.remove("is-away");
     const hideNavLogo = () => {
@@ -495,19 +494,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const updateNavLogo = () => {
       ticking = false;
       const y = window.scrollY;
-      const goingDown = y > lastY + 4;
       const goingUp = y < lastY - 4;
       lastY = y;
-
-      window.clearTimeout(idleTimer);
 
       if (y <= 48 || goingUp) {
         showNavLogo();
         return;
       }
 
-      if (goingDown) hideNavLogo();
-      idleTimer = window.setTimeout(showNavLogo, 700);
+      hideNavLogo();
     };
 
     window.addEventListener(
@@ -521,6 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     navLogo.addEventListener("focus", showNavLogo);
+    updateNavLogo();
   }
 
   document.querySelectorAll(".experiment-toggle").forEach((button) => {

@@ -394,8 +394,8 @@ body.preload .direction-points .direction-point {
 }
 
 .home-bio .button svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .home .footer {
@@ -1093,7 +1093,7 @@ body.preload .direction-points .direction-point {
 .direction-point {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
 }
 
 .direction-points.is-pending .direction-point {
@@ -1130,18 +1130,17 @@ body.preload .direction-points .direction-point {
 
 .direction-point-icon {
   display: flex;
-  flex: 0 0 1.25em;
-  align-items: center;
+  flex: 0 0 20px;
+  align-items: flex-start;
   justify-content: center;
-  height: 1.2em;
+  width: 20px;
   color: var(--text-primary);
-  font-family: var(--font-family);
-  font-size: 16px;
-  font-style: normal;
-  font-variant-emoji: text;
-  font-weight: var(--weight-regular);
-  line-height: 1;
-  text-align: center;
+}
+
+.direction-point-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .direction-point .text-body {
