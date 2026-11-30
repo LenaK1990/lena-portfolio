@@ -528,58 +528,30 @@ document.addEventListener("DOMContentLoaded", () => {
     return play;
   };
 
-  const earlyVideo = document.querySelector(".early-exploration video");
-  if (earlyVideo && "IntersectionObserver" in window) {
+  document.querySelectorAll(".case-page video").forEach((video) => {
+    let inView = false;
+    const tryPlay = () => {
+      if (inView) playVideo(video);
+    };
+    video.addEventListener("canplay", tryPlay);
+
+    if (!("IntersectionObserver" in window)) {
+      inView = true;
+      tryPlay();
+      return;
+    }
+
     new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) playVideo(earlyVideo);
-          else earlyVideo.pause();
+          inView = entry.isIntersecting;
+          if (inView) tryPlay();
+          else video.pause();
         });
       },
-      { threshold: 0.15, rootMargin: "320px 0px 320px 0px" }
-    ).observe(earlyVideo);
-  }
-
-  const directionVideos = [
-    ...document.querySelectorAll(".direction-rows video"),
-  ];
-
-  if (directionVideos.length) {
-    const playVisibleVideo = (video) => {
-      if (reducedMotion) return;
-
-      const play = playVideo(video);
-      const pauseOthers = () => {
-        directionVideos.forEach((other) => {
-          if (other !== video) other.pause();
-        });
-      };
-
-      if (play && typeof play.then === "function") {
-        play.then(pauseOthers).catch(() => {});
-      } else {
-        pauseOthers();
-      }
-    };
-
-    if ("IntersectionObserver" in window) {
-      const videoObserver = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-          if (visible) playVisibleVideo(visible.target);
-        },
-        { threshold: [0.15, 0.35, 0.6], rootMargin: "320px 0px 320px 0px" }
-      );
-
-      directionVideos.forEach((video) => videoObserver.observe(video));
-    } else if (!reducedMotion) {
-      playVisibleVideo(directionVideos[0]);
-    }
-  }
+      { threshold: 0.01, rootMargin: "400px 0px 400px 0px" }
+    ).observe(video);
+  });
 
   const navLogo = document.querySelector(".nav-logo");
   if (navLogo) {

@@ -1577,7 +1577,6 @@ body.preload .direction-points .direction-point {
   background: transparent;
   border-radius: 37px;
   object-fit: contain;
-  object-view-box: inset(6.1% 38.2% 7.5% 38.1%);
 }
 
 @media (max-width: 700px) {
@@ -2564,7 +2563,8 @@ a.case-card:hover .case-hover-btn {
   max-width: 100%;
   background: transparent;
   border-radius: 37px;
-  object-view-box: inset(14.17% 40.47% 15.69% 40.47%);
+  object-fit: contain;
+  object-view-box: none;
 }
 
 @media (max-width: 900px) {
