@@ -521,22 +521,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const playVideo = (video) => {
+    if (!video || reducedMotion) return;
+    const play = video.play();
+    if (play && typeof play.catch === "function") play.catch(() => {});
+    return play;
+  };
+
+  const earlyVideo = document.querySelector(".early-exploration video");
+  if (earlyVideo && "IntersectionObserver" in window) {
+    new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) playVideo(earlyVideo);
+          else earlyVideo.pause();
+        });
+      },
+      { threshold: 0.15, rootMargin: "320px 0px 320px 0px" }
+    ).observe(earlyVideo);
+  }
+
   const directionVideos = [
     ...document.querySelectorAll(".direction-rows video"),
   ];
 
   if (directionVideos.length) {
     const playVisibleVideo = (video) => {
-      directionVideos.forEach((other) => {
-        if (other === video) return;
-        other.pause();
-      });
-
       if (reducedMotion) return;
 
-      const play = video.play();
-      if (play && typeof play.catch === "function") {
-        play.catch(() => {});
+      const play = playVideo(video);
+      const pauseOthers = () => {
+        directionVideos.forEach((other) => {
+          if (other !== video) other.pause();
+        });
+      };
+
+      if (play && typeof play.then === "function") {
+        play.then(pauseOthers).catch(() => {});
+      } else {
+        pauseOthers();
       }
     };
 
@@ -549,7 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (visible) playVisibleVideo(visible.target);
         },
-        { threshold: [0.35, 0.6, 0.85] }
+        { threshold: [0.15, 0.35, 0.6], rootMargin: "320px 0px 320px 0px" }
       );
 
       directionVideos.forEach((video) => videoObserver.observe(video));
