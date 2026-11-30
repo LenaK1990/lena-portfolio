@@ -562,6 +562,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (navLogo) {
     let lastY = window.scrollY;
     let ticking = false;
+    let footerInView = false;
 
     const showNavLogo = () => navLogo.classList.remove("is-away");
     const hideNavLogo = () => {
@@ -569,19 +570,34 @@ document.addEventListener("DOMContentLoaded", () => {
       navLogo.classList.add("is-away");
     };
 
+    const nearPageEnd = () =>
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 160;
+
     const updateNavLogo = () => {
       ticking = false;
       const y = window.scrollY;
       const goingUp = y < lastY - 4;
       lastY = y;
 
-      if (y <= 48 || goingUp) {
+      if (y <= 48 || goingUp || footerInView || nearPageEnd()) {
         showNavLogo();
         return;
       }
 
       hideNavLogo();
     };
+
+    const footer = document.querySelector(".footer");
+    if (footer && "IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          footerInView = entries.some((entry) => entry.isIntersecting);
+          updateNavLogo();
+        },
+        { threshold: 0 }
+      ).observe(footer);
+    }
 
     window.addEventListener(
       "scroll",
