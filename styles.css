@@ -7,6 +7,9 @@
      Sits just above --bg-primary; the stroke carries the edge. */
   --surface-fill: #161616;
 
+  /* Soft mint on dark surfaces. Cooler than sage, quieter than a CTA. */
+  --signal-positive: #6ECFA0;
+
   /* Text */
   --text-primary: #EAEAEA;
   --text-secondary: #AAA7A2;
@@ -657,13 +660,18 @@ body.preload .direction-points .direction-point {
 }
 
 @media (min-width: 901px) {
-  .case-section:not(:has(.case-block, .case-cards, .case-hypotheses, .impact-metrics, .compare-columns))
-    + .case-section:not(:has(.case-block, .case-cards, .case-hypotheses, .impact-metrics, .compare-columns)) {
+  /* Copy-to-copy sections: 64px, even if the next section has cards further down. */
+  .case-section:not(:has(.case-block, .case-cards, .case-hypotheses, .impact-metrics, .compare-columns, .choice-columns, .explore-carousel))
+    + .case-section:has(> .case-content:first-child) {
     margin-top: 64px;
   }
 
-  .case-section:not(:has(.case-block, .case-cards, .case-hypotheses, .impact-metrics, .compare-columns))
+  .case-section:not(:has(.case-block, .case-cards, .case-hypotheses, .impact-metrics, .compare-columns, .choice-columns, .explore-carousel))
     + .case-section.case-section--visual {
+    margin-top: 80px;
+  }
+
+  .case-section:has(.explore-carousel) + .case-section {
     margin-top: 80px;
   }
 }
@@ -687,7 +695,9 @@ body.preload .direction-points .direction-point {
   margin-top: var(--case-prototype-out);
 }
 
-.case-content + .compare-columns {
+.case-content + .compare-columns,
+.case-content + .choice-columns,
+.case-content + .explore-carousel {
   margin-top: 40px;
 }
 
@@ -762,7 +772,10 @@ body.preload .direction-points .direction-point {
 .case-content:has(+ .case-block) > :last-child,
 .case-content:has(+ .case-hypotheses) > :last-child,
 .case-content:has(+ .case-cards) > :last-child,
-.case-content:has(+ .compare-columns) > :last-child {
+.case-content:has(+ .compare-columns) > :last-child,
+.case-content:has(+ .choice-columns) > :last-child,
+.case-content:has(+ .explore-carousel) > :last-child,
+.case-section > .case-content:last-child > :last-child {
   margin-bottom: 0;
 }
 
@@ -871,45 +884,57 @@ body.preload .direction-points .direction-point {
   margin-bottom: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: stretch;
+  grid-template-rows: auto auto auto;
+  column-gap: 64px;
+  align-items: start;
 }
 
-.hypothesis-card {
-  background: var(--surface-fill);
-  border-radius: 20px;
-  padding: 32px 40px 32px;
-  min-height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: left;
-  gap: 16px;
+.hypothesis {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  align-content: start;
 }
 
-.hypothesis-card > * {
-  width: 100%;
-  max-width: 420px;
+.hypothesis-index {
+  margin: 0 0 8px;
+  color: var(--text-tertiary);
+  font-family: var(--font-family);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: 1.2;
 }
 
-.hypothesis-card h3 {
+.hypothesis-title {
+  margin: 0;
   color: var(--text-primary);
+  font-family: var(--font-family);
   font-size: 18px;
   font-weight: 500;
-  margin: 0;
-  text-align: left;
+  line-height: 1.25;
 }
 
-.hypothesis-card p {
-  margin: 0;
+.hypothesis-body {
+  margin: 12px 0 0;
+  max-width: 48ch;
   color: var(--text-secondary);
-  font-weight: 400;
-  line-height: 1.6;
-  text-align: left;
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--lh-body);
 }
 
 @media (max-width: 900px) {
   .case-hypotheses {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: 40px;
+  }
+
+  .hypothesis {
+    display: flex;
+    flex-direction: column;
+    grid-row: auto;
   }
 }
 
@@ -1170,7 +1195,8 @@ body.preload .direction-points .direction-point {
 
 @media (max-width: 900px) {
   .case-cards,
-  .compare-columns {
+  .compare-columns,
+  .choice-columns {
     grid-template-columns: 1fr;
   }
 
@@ -1188,6 +1214,35 @@ body.preload .direction-points .direction-point {
   .metric-row {
     flex-wrap: wrap;
     gap: 32px;
+  }
+
+  .explore-track {
+    padding: 0;
+    scroll-padding-inline: 0;
+    gap: 12px;
+  }
+
+  .explore-slide {
+    flex-basis: 84%;
+    max-width: 84%;
+  }
+
+  .explore-spacer {
+    flex-basis: calc(16% - 12px);
+    max-width: calc(16% - 12px);
+  }
+
+  .explore-well {
+    padding: 48px 20px 40px;
+  }
+
+  .explore-visual {
+    margin-bottom: 36px;
+  }
+
+  .explore-visual img {
+    width: 168px;
+    max-width: 52%;
   }
 }
 
@@ -1280,6 +1335,172 @@ body.preload .direction-points .direction-point {
 }
 
 .case-pagination-dot.is-active {
+  background: var(--text-primary);
+}
+
+.explore-carousel {
+  width: 100%;
+  margin-top: 40px;
+}
+
+.explore-track {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.explore-track::-webkit-scrollbar {
+  display: none;
+}
+
+.explore-track:focus,
+.explore-track:focus-visible {
+  outline: none;
+}
+
+.explore-slide {
+  flex: 0 0 52%;
+  max-width: 52%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  cursor: pointer;
+}
+
+.explore-slide.is-active {
+  cursor: default;
+}
+
+.explore-spacer {
+  flex: 0 0 calc(48% - 16px);
+  max-width: calc(48% - 16px);
+  pointer-events: none;
+}
+
+.explore-well {
+  height: 100%;
+  padding: 64px 28px 52px;
+  box-sizing: border-box;
+  background: var(--surface-fill);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.explore-well::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: rgb(15 15 15 / 25%);
+  pointer-events: none;
+  transition: opacity 320ms var(--motion-ease);
+}
+
+.explore-slide.is-active .explore-well::before {
+  opacity: 0;
+}
+
+.explore-visual {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.explore-visual img {
+  display: block;
+  width: 196px;
+  max-width: 44%;
+  height: auto;
+}
+
+.explore-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.explore-points {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+}
+
+.explore-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: 1.35;
+}
+
+.explore-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--text-secondary);
+}
+
+.explore-icon.is-pro {
+  color: var(--signal-positive);
+}
+
+.explore-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.explore-dots {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.explore-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: var(--text-tertiary);
+  cursor: pointer;
+  transition: width 220ms var(--motion-ease), background 220ms var(--motion-ease);
+}
+
+.explore-dot:hover {
+  background: var(--text-secondary);
+}
+
+.explore-dot.is-active {
+  width: 18px;
   background: var(--text-primary);
 }
 
@@ -1415,6 +1636,90 @@ body.preload .direction-points .direction-point {
 
 .compare-column .case-image::after {
   content: none;
+}
+
+/* Alternatives: same card width as explore slides (52%), copy in the well. */
+.choice-columns {
+  width: 100%;
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: var(--case-card-width) var(--case-card-width);
+  gap: 16px;
+}
+
+.choice-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.choice-well {
+  flex: 1;
+  height: 100%;
+  padding: 64px 28px 52px;
+  box-sizing: border-box;
+  background: var(--surface-fill);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.choice-visual {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.choice-visual img {
+  display: block;
+  width: 196px;
+  max-width: 44%;
+  height: auto;
+}
+
+.choice-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.choice-reason {
+  margin: 14px 0 0;
+  width: max-content;
+  max-width: 100%;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: 1.35;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .choice-columns {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+
+  .choice-well,
+  .explore-well {
+    padding: 48px 20px 40px;
+  }
+
+  .choice-visual,
+  .explore-visual {
+    margin-bottom: 36px;
+  }
+
+  .choice-visual img {
+    width: 168px;
+    max-width: 52%;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -1613,14 +1918,16 @@ a.case-card:hover .case-hover-btn {
    media inside a card can't paint over the stroke. */
 .case-card,
 .case-cards .case-card,
-.hypothesis-card {
+.explore-well,
+.choice-well {
   position: relative;
 }
 
 .case-card::after,
 .case-cards .case-card::after,
-.hypothesis-card::after,
-.case-image::after {
+.case-image::after,
+.explore-well::after,
+.choice-well::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1668,6 +1975,16 @@ a.case-card:hover .case-hover-btn {
     opacity: 1;
     transform: none;
     animation: none;
+  }
+
+  .explore-track {
+    scroll-behavior: auto;
+  }
+
+  .explore-slide,
+  .explore-dot,
+  .explore-well::before {
+    transition: none;
   }
 
   .experiment-toggle-icon,
@@ -1751,9 +2068,6 @@ a.case-card:hover .case-hover-btn {
     white-space: normal;
   }
 
-  .hypothesis-card {
-    padding: 28px 24px;
-  }
 
   .impact-metrics {
     column-gap: 48px;
@@ -1800,7 +2114,11 @@ a.case-card:hover .case-hover-btn {
   }
 
   .case-content + .compare-columns,
-  .compare-columns + .case-content {
+  .compare-columns + .case-content,
+  .case-content + .choice-columns,
+  .choice-columns,
+  .case-content + .explore-carousel,
+  .explore-carousel {
     margin-top: 32px;
   }
 
@@ -1961,15 +2279,6 @@ a.case-card:hover .case-hover-btn {
     max-width: 100%;
   }
 
-  .hypothesis-card {
-    padding: 24px 20px;
-    border-radius: 16px;
-    gap: 12px;
-  }
-
-  .hypothesis-card h3 {
-    font-size: 18px;
-  }
 
   .impact-metrics {
     grid-template-columns: 1fr;

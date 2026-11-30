@@ -240,6 +240,84 @@ document.addEventListener("DOMContentLoaded", () => {
     updateActiveDot();
   });
 
+  document.querySelectorAll("[data-explore-carousel]").forEach((root) => {
+    const track = root.querySelector("[data-explore-track]");
+    const slides = [...root.querySelectorAll("[data-explore-slide]")];
+    const dots = [...root.querySelectorAll(".explore-dot")];
+    if (!track || slides.length < 2) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const getActiveIndex = () => {
+      const start = track.scrollLeft;
+      let closest = 0;
+      let min = Infinity;
+      slides.forEach((slide, index) => {
+        const distance = Math.abs(slide.offsetLeft - start);
+        if (distance < min) {
+          min = distance;
+          closest = index;
+        }
+      });
+      return closest;
+    };
+
+    const goTo = (index) => {
+      const slide = slides[Math.max(0, Math.min(slides.length - 1, index))];
+      if (!slide) return;
+      track.scrollTo({
+        left: slide.offsetLeft,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    };
+
+    const sync = () => {
+      const active = getActiveIndex();
+      slides.forEach((slide, index) => {
+        slide.classList.toggle("is-active", index === active);
+      });
+      dots.forEach((dot, index) => {
+        dot.classList.toggle("is-active", index === active);
+      });
+    };
+
+    let rafId = null;
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          sync();
+        });
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", sync, { passive: true });
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener("click", () => goTo(index));
+    });
+
+    slides.forEach((slide, index) => {
+      slide.addEventListener("click", () => {
+        if (slide.classList.contains("is-active")) return;
+        goTo(index);
+      });
+    });
+
+    track.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const current = getActiveIndex();
+      goTo(event.key === "ArrowRight" ? current + 1 : current - 1);
+    });
+
+    sync();
+  });
+
   const metricValues = document.querySelectorAll("[data-count-to]");
 
   if (metricValues.length) {
